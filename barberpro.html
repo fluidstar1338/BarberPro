@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BarberPro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+body{background:#f3f4f6;color:#1f2937;}
+
+/* ---- LAYOUT ---- */
+.sidebar{
+  width:250px;background:#111827;color:#fff;padding:22px 16px;
+  display:flex;flex-direction:column;gap:6px;position:fixed;
+  top:0;left:0;height:100vh;z-index:200;transition:.3s;overflow-y:auto;
+}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;}
+.sidebar-overlay.open{display:block;}
+@media(max-width:900px){
+  .sidebar{left:-260px;}
+  .sidebar.open{left:0;}
+  .main{margin-left:0!important;}
+}
+.main{margin-left:250px;min-height:100vh;padding:26px 28px;transition:.3s;}
+@media(max-width:900px){
+  .main{margin-left:0;padding:14px 16px;}
+  .grid-4,.grid-3,.grid-2,.form-grid{grid-template-columns:1fr!important;}
+  .topbar h1{font-size:20px;}
+}
+
+/* ---- BRAND ---- */
+.brand{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px;}
+.brand span{color:#f59e0b;}
+
+/* ---- PERFIL BADGE ---- */
+.perfil-badge{
+  background:#1f2937;border:1px solid #374151;border-radius:10px;
+  padding:10px 12px;font-size:13px;margin-bottom:8px;
+}
+.perfil-badge small{display:block;font-size:11px;color:#9ca3af;margin-bottom:2px;}
+.perfil-badge strong{color:#f3f4f6;}
+
+/* ---- NAV ---- */
+.menu-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin:10px 0 4px;}
+.nav-btn{
+  border:none;border-radius:9px;padding:10px 13px;cursor:pointer;
+  font-size:13px;background:transparent;color:#d1d5db;text-align:left;
+  width:100%;transition:.15s;font-weight:500;
+}
+.nav-btn:hover{background:#1f2937;color:#fff;}
+.nav-btn.active{background:#374151;color:#fff;}
+.nav-btn.danger{color:#fca5a5;}
+.nav-btn.danger:hover{background:#450a0a;}
+
+/* ---- MOBILE TOPBAR ---- */
+.mobile-topbar{
+  display:none;background:#111827;padding:13px 16px;
+  align-items:center;gap:12px;position:sticky;top:0;z-index:100;
+}
+@media(max-width:900px){.mobile-topbar{display:flex;}}
+.hamburger{border:none;background:none;cursor:pointer;padding:4px;color:#f3f4f6;line-height:0;}
+
+/* ---- SCREENS ---- */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ---- TOPBAR ---- */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:10px;flex-wrap:wrap;}
+.topbar h1{font-size:24px;font-weight:800;letter-spacing:-.3px;}
+
+/* ---- CARDS ---- */
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);}
+.grid{display:grid;gap:16px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.metric h3{font-size:12px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.metric p{font-size:28px;font-weight:800;letter-spacing:-.5px;}
+.section-title{font-size:16px;font-weight:700;margin-bottom:14px;}
+
+/* ---- HERO ---- */
+.hero{
+  background:linear-gradient(135deg,#111827 0%,#1f2937 100%);
+  color:#fff;padding:22px 24px;border-radius:16px;margin-bottom:18px;
+}
+.hero h2{font-size:18px;font-weight:700;}
+.hero p{margin-top:6px;font-size:13px;opacity:.8;}
+
+/* ---- TABLE ---- */
+.table{width:100%;border-collapse:collapse;}
+.table th{font-size:11px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:2px solid #f3f4f6;text-align:left;white-space:nowrap;}
+.table td{padding:11px 12px;border-bottom:1px solid #f9fafb;font-size:13px;vertical-align:middle;}
+.table tbody tr:hover{background:#fafafa;}
+.scroll-x{overflow-x:auto;}
+
+/* ---- BADGES ---- */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;}
+.badge.ok{background:#dcfce7;color:#15803d;}
+.badge.wait{background:#fef9c3;color:#854d0e;}
+.badge.cancel{background:#fee2e2;color:#b91c1c;}
+.badge.done{background:#dbeafe;color:#1d4ed8;}
+
+/* ---- FORMS ---- */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+label{font-size:12px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;}
+input,select,textarea{
+  padding:10px 13px;border:1.5px solid #e5e7eb;border-radius:9px;
+  font-size:14px;transition:.15s;outline:none;background:#fff;color:#111827;
+}
+input:focus,select:focus,textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.12);}
+input:disabled,select:disabled{background:#f9fafb;color:#9ca3af;}
+textarea{min-height:90px;resize:vertical;}
+
+/* ---- BUTTONS ---- */
+.btn{
+  border:none;border-radius:9px;padding:10px 18px;cursor:pointer;
+  font-size:13px;font-weight:700;transition:.15s;letter-spacing:.01em;
+}
+.btn-primary{background:#f59e0b;color:#fff;}
+.btn-primary:hover{background:#d97706;}
+.btn-secondary{background:#f3f4f6;color:#374151;}
+.btn-secondary:hover{background:#e5e7eb;}
+.btn-danger{background:#fee2e2;color:#b91c1c;}
+.btn-danger:hover{background:#fecaca;}
+.btn-success{background:#dcfce7;color:#15803d;}
+.btn-success:hover{background:#bbf7d0;}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px;}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.action-row{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ---- LOGIN ---- */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#111827 100%);
+}
+.login-card{
+  width:100%;max-width:440px;background:#fff;border-radius:22px;
+  padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.3);
+}
+.login-card h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px;}
+.login-card h1 span{color:#f59e0b;}
+.login-sub{color:#9ca3af;font-size:14px;margin-bottom:22px;}
+.demo-box{
+  background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;
+  padding:14px 16px;margin-bottom:20px;font-size:13px;
+}
+.demo-box strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px;}
+.demo-row{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #f3f4f6;}
+.demo-row:last-child{border-bottom:none;}
+.demo-role{font-weight:700;color:#374151;min-width:70px;font-size:12px;}
+.demo-cred{color:#6b7280;font-size:12px;}
+.err-msg{color:#ef4444;font-size:12px;margin-top:3px;display:none;}
+
+/* ---- MODAL ---- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;
+}
+.modal-box{
+  background:#fff;border-radius:18px;padding:28px;
+  max-width:490px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.2);
+}
+.modal-title{font-size:17px;font-weight:800;margin-bottom:14px;}
+.modal-body p{font-size:14px;color:#374151;line-height:1.6;}
+.modal-body p+p{margin-top:8px;}
+.modal-note{font-size:12px;color:#9ca3af;margin-top:8px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+
+/* ---- TOAST ---- */
+#toastWrap{position:fixed;top:18px;right:18px;z-index:2000;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{
+  padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:310px;
+  animation:slideIn .2s ease;
+}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{background:#dcfce7;color:#15803d;}
+.toast.error{background:#fee2e2;color:#b91c1c;}
+.toast.info{background:#dbeafe;color:#1d4ed8;}
+
+/* ---- MISC ---- */
+.list{display:flex;flex-direction:column;gap:10px;}
+.list-item{
+  border:1px solid #f3f4f6;border-radius:12px;padding:12px 14px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;font-size:14px;
+}
+.empty{text-align:center;padding:36px 20px;color:#d1d5db;font-size:14px;}
+.tab-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{
+  border:none;border-radius:8px;padding:7px 14px;font-size:12px;
+  font-weight:700;cursor:pointer;background:#f3f4f6;color:#6b7280;transition:.15s;
+}
+.tab.active{background:#f59e0b;color:#fff;}
+.conflict-box{
+  margin-top:12px;padding:12px 14px;border-radius:10px;
+  background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-size:13px;
+  display:none;
+}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toastWrap"></div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <h1>Barber<span>Pro</span></h1>
+    <p class="login-sub">Sistema de gestão para barbearias</p>
+
+    <div class="field" style="margin-bottom:13px;">
+      <label>E-mail</label>
+      <input type="email" id="loginEmail" placeholder="seu@email.com"/>
+      <span class="err-msg" id="errEmail">Informe um e-mail válido.</span>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Senha</label>
+      <input type="password" id="loginSenha" placeholder="••••••••" onkeydown="if(event.key==='Enter')entrar()"/>
+      <span class="err-msg" id="errSenha">Informe a senha.</span>
+    </div>
+    <span class="err-msg" id="errLogin" style="margin-bottom:10px;">E-mail ou senha incorretos.</span>
+    <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="entrar()">Entrar no sistema</button>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="appView" class="hidden">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Mobile topbar -->
+  <div class="mobile-topbar">
+    <button class="hamburger" onclick="openSidebar()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span style="font-size:18px;font-weight:900;color:#fff;">Barber<span style="color:#f59e0b;">Pro</span></span>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Barber<span>Pro</span></div>
+    <div class="perfil-badge">
+      <small id="perfilTipo">Perfil</small>
+      <strong id="perfilNome">–</strong>
+    </div>
+    <div class="menu-title">Menu</div>
+    <div id="navMenu"></div>
+    <div style="margin-top:auto;padding-top:12px;">
+      <button class="nav-btn danger" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div class="screen" id="s-dashboard"></div>
+    <div class="screen" id="s-agendamento"></div>
+    <div class="screen" id="s-agenda"></div>
+    <div class="screen" id="s-meusags"></div>
+    <div class="screen" id="s-clientes"></div>
+    <div class="screen" id="s-servicos"></div>
+    <div class="screen" id="s-financeiro"></div>
+    <div class="screen" id="s-cadcliente"></div>
+    <div class="screen" id="s-cadbarbeiro"></div>
+  </main>
+</div>
+
+<script>
+// ==================== BANCO DE DADOS EM MEMÓRIA ====================
+const db = {
+  usuarios: [
+    {id:1, nome:'Administrador', email:'admin@barberpro.com', senha:'admin123', perfil:'admin'},
+    {id:2, nome:'Ezequiel',      email:'ezequiel@barberpro.com', senha:'barb123', perfil:'barbeiro', barbeiroId:1},
+    {id:3, nome:'Natan',         email:'natan@barberpro.com',    senha:'cli123',  perfil:'cliente',  clienteId:1},
+  ],
+  barbeiros: [
+    {id:1, nome:'Ezequiel', telefone:'(11) 91111-1111', email:'ezequiel@barberpro.com'},
+    {id:2, nome:'João',     telefone:'(11) 92222-2222', email:'joao@barberpro.com'},
+    {id:3, nome:'Ricardo',  telefone:'(11) 93333-3333', email:'ricardo@barberpro.com'},
+  ],
+  clientes: [
+    {id:1, nome:'Natan',   telefone:'(11) 99999-1111', email:'natan@barberpro.com',   obs:'Cliente fiel há 5 anos.'},
+    {id:2, nome:'Patrick', telefone:'(11) 98888-2222', email:'patrick@barberpro.com', obs:'Dono da barbearia.'},
+    {id:3, nome:'Carlos',  telefone:'(11) 97777-3333', email:'carlos@barberpro.com',  obs:''},
+  ],
+  servicos: [
+    {id:1, nome:'Corte social',  duracao:40, preco:35},
+    {id:2, nome:'Barba',         duracao:25, preco:20},
+    {id:3, nome:'Corte + Barba', duracao:60, preco:50},
+  ],
+  agendamentos: [
+    {id:1, clienteId:2, barbeiroId:1, servicoId:3, data:'2026-04-23', horario:'09:00', status:'concluido'},
+    {id:2, clienteId:1, barbeiroId:1, servicoId:1, data:'2026-04-23', horario:'10:00', status:'confirmado'},
+    {id:3, clienteId:3, barbeiroId:2, servicoId:2, data:'2026-04-23', horario:'11:30', status:'cancelado'},
+    {id:4, clienteId:1, barbeiroId:2, servicoId:3, data:'2026-04-24', horario:'14:00', status:'confirmado'},
+    {id:5, clienteId:2, barbeiroId:3, servicoId:1, data:'2026-04-25', horario:'10:00', status:'pendente'},
+  ],
+  seq: {ag:6, cli:4, barb:4, serv:4, usr:4},
+};
+
+const HORARIOS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+let usuario = null; // usuário logado
+
+// ==================== UTILITÁRIOS ====================
+const byId = (arr, id) => arr.find(x => x.id === id);
+const nomeBarb  = id => { const b = byId(db.barbeiros,id); return b ? b.nome : '?'; };
+const nomeCli   = id => { const c = byId(db.clientes,id);  return c ? c.nome : '?'; };
+const nomeServ  = id => { const s = byId(db.servicos,id);  return s ? s.nome : '?'; };
+const precoServ = id => { const s = byId(db.servicos,id);  return s ? s.preco : 0; };
+const fmtPreco  = v  => 'R$ ' + Number(v).toFixed(2).replace('.',',');
+const fmtData   = d  => { if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; };
+
+function statusBadge(s) {
+  const map   = {confirmado:'ok', pendente:'wait', cancelado:'cancel', concluido:'done'};
+  const label = {confirmado:'Confirmado', pendente:'Pendente', cancelado:'Cancelado', concluido:'Concluído'};
+  return `<span class="badge ${map[s]||'wait'}">${label[s]||s}</span>`;
+}
+
+// ==================== TOAST ====================
+function toast(msg, tipo='success') {
+  const el = document.createElement('div');
+  el.className = `toast ${tipo}`;
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+// ==================== MODAL ====================
+function openModal(titulo, corpo, acoes) {
+  document.getElementById('modalTitle').textContent = titulo;
+  document.getElementById('modalBody').innerHTML   = corpo;
+  document.getElementById('modalActions').innerHTML = acoes;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+// ==================== SIDEBAR MOBILE ====================
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+
+// ==================== AUTH ====================
+function entrar() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const senha  = document.getElementById('loginSenha').value;
+  ['errEmail','errSenha','errLogin'].forEach(id => document.getElementById(id).style.display='none');
+
+  let ok = true;
+  if (!email || !email.includes('@')) { document.getElementById('errEmail').style.display='block'; ok=false; }
+  if (!senha) { document.getElementById('errSenha').style.display='block'; ok=false; }
+  if (!ok) return;
+
+  const u = db.usuarios.find(x => x.email===email && x.senha===senha);
+  if (!u) { document.getElementById('errLogin').style.display='block'; return; }
+
+  usuario = u;
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('perfilNome').textContent = u.nome;
+  document.getElementById('perfilTipo').textContent = {admin:'Administrador', barbeiro:'Barbeiro', cliente:'Cliente'}[u.perfil] || u.perfil;
+  buildMenu();
+
+  if (u.perfil === 'admin')    navigate('dashboard');
+  else if (u.perfil === 'barbeiro') navigate('agenda');
+  else navigate('agendamento');
+}
+
+function logout() {
+  usuario = null;
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginSenha').value = '';
+  closeSidebar();
+}
+
+// ==================== NAVEGAÇÃO ====================
+const MENUS = {
+  admin:    [{l:'Dashboard',          s:'dashboard'},
+             {l:'Agendar Serviço',    s:'agendamento'},
+             {l:'Visualizar Agenda',  s:'agenda'},
+             {l:'Clientes',           s:'clientes'},
+             {l:'Serviços',           s:'servicos'},
+             {l:'Relatório Financeiro',s:'financeiro'},
+             {l:'Cadastrar Cliente',  s:'cadcliente'},
+             {l:'Cadastrar Barbeiro', s:'cadbarbeiro'}],
+  barbeiro: [{l:'Minha Agenda',       s:'agenda'}],
+  cliente:  [{l:'Agendar Serviço',    s:'agendamento'},
+             {l:'Meus Agendamentos',  s:'meusags'}],
+};
+
+function buildMenu() {
+  const items = MENUS[usuario.perfil] || [];
+  document.getElementById('navMenu').innerHTML = items.map(i =>
+    `<button class="nav-btn" data-s="${i.s}" onclick="navigate('${i.s}',this)">${i.l}</button>`
+  ).join('');
+}
+
+function navigate(sid, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const sc = document.getElementById('s-' + sid);
+  if (sc) sc.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    const btn = document.querySelector(`.nav-btn[data-s="${sid}"]`);
+    if (btn) btn.classList.add('active');
+  }
+  closeSidebar();
+  renderScreen(sid);
+}
+
+function renderScreen(id) {
+  const map = {
+    dashboard:   renderDashboard,
+    agendamento: renderAgendamento,
+    agenda:      renderAgenda,
+    meusags:     renderMeusAgs,
+    clientes:    renderClientes,
+    servicos:    renderServicos,
+    financeiro:  renderFinanceiro,
+    cadcliente:  renderCadCliente,
+    cadbarbeiro: renderCadBarbeiro,
+  };
+  if (map[id]) map[id]();
+}
+
+function rerenderAtivo() {
+  const el = document.querySelector('.screen.active');
+  if (el) renderScreen(el.id.replace('s-',''));
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const hoje = '2026-04-23';
+  const agHoje  = db.agendamentos.filter(a => a.data===hoje && a.status!=='cancelado');
+  const fatMes  = db.agendamentos
+    .filter(a => a.status==='concluido' && a.data.startsWith('2026-04'))
+    .reduce((s,a) => s + precoServ(a.servicoId), 0);
+  const proxs = agHoje.filter(a => a.status==='confirmado'||a.status==='pendente').slice(0,5);
+
+  document.getElementById('s-dashboard').innerHTML = `
+    <div class="topbar">
+      <h1>Painel do Administrador</h1>
+      <button class="btn btn-primary" onclick="navigate('agendamento')">+ Novo agendamento</button>
+    </div>
+    <div class="hero">
+      <h2>Bem-vindo ao BarberPro</h2>
+      <p>Agendamentos, clientes, serviços e visão financeira em um só lugar.</p>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:18px;">
+      <div class="card metric"><h3>Agendamentos hoje</h3><p>${agHoje.length}</p></div>
+      <div class="card metric"><h3>Clientes cadastrados</h3><p>${db.clientes.length}</p></div>
+      <div class="card metric"><h3>Faturamento do mês</h3><p>${fmtPreco(fatMes)}</p></div>
+      <div class="card metric"><h3>Barbeiros ativos</h3><p>${db.barbeiros.length}</p></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-title">Próximos atendimentos (hoje)</div>
+        <div class="list">
+          ${proxs.length ? proxs.map(a => `
+            <div class="list-item">
+              <div>
+                <strong style="font-size:14px;">${a.horario} — ${nomeServ(a.servicoId)}</strong>
+                <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${nomeCli(a.clienteId)} com ${nomeBarb(a.barbeiroId)}</div>
+              </div>
+              ${statusBadge(a.status)}
+            </div>`).join('') : '<div class="empty">Nenhum atendimento pendente hoje</div>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Ações rápidas</div>
+        <div class="list">
+          <button class="btn btn-secondary" style="text-align:left;width:100%;" onclick="navigate('cadcliente')">Cadastrar novo cliente</button>
+          <button class="btn btn-secondary" style="text-align:left;width:100%;" onclick="navigate('cadbarbeiro')">Cadastrar barbeiro</button>
+          <button class="btn btn-secondary" style="text-align:left;width:100%;" onclick="navigate('servicos')">Gerenciar serviços</button>
+          <button class="btn btn-secondary" style="text-align:left;width:100%;" onclick="navigate('financeiro')">Relatório financeiro</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ==================== AGENDAMENTO ====================
+function renderAgendamento() {
+  const isCliente = usuario.perfil === 'cliente';
+  const cliOpts   = db.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  const barbOpts  = db.barbeiros.map(b => `<option value="${b.id}">${b.nome}</option>`).join('');
+  const servOpts  = db.servicos.map(s => `<option value="${s.id}">${s.nome} — ${fmtPreco(s.preco)}</option>`).join('');
+  const voltarTela = isCliente ? 'meusags' : 'dashboard';
+
+  document.getElementById('s-agendamento').innerHTML = `
+    <div class="topbar"><h1>Agendar Serviço</h1></div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label>Cliente</label>
+          <select id="ag-cli" ${isCliente?'disabled':''}>
+            ${isCliente
+              ? `<option value="${usuario.clienteId}">${nomeCli(usuario.clienteId)}</option>`
+              : `<option value="">Selecione...</option>${cliOpts}`}
+          </select>
+        </div>
+        <div class="field">
+          <label>Barbeiro</label>
+          <select id="ag-barb" onchange="atualizarHorarios()">
+            <option value="">Selecione...</option>${barbOpts}
+          </select>
+        </div>
+        <div class="field">
+          <label>Serviço</label>
+          <select id="ag-serv"><option value="">Selecione...</option>${servOpts}</select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="ag-data" min="2026-04-23" value="2026-04-23" onchange="atualizarHorarios()"/>
+        </div>
+        <div class="field">
+          <label>Horário disponível</label>
+          <select id="ag-hora"><option value="">Selecione barbeiro e data</option></select>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="ag-status">
+            <option value="confirmado">Confirmado</option>
+            <option value="pendente">Pendente</option>
+          </select>
+        </div>
+      </div>
+      <div class="conflict-box" id="ag-conflito"></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="confirmarAgendamento()">Confirmar agendamento</button>
+        <button class="btn btn-secondary" onclick="navigate('${voltarTela}')">Voltar</button>
+      </div>
+    </div>`;
+}
+
+function atualizarHorarios() {
+  const bId  = parseInt(document.getElementById('ag-barb')?.value);
+  const data = document.getElementById('ag-data')?.value;
+  const sel  = document.getElementById('ag-hora');
+  if (!sel) return;
+  if (!bId || !data) { sel.innerHTML = '<option value="">Selecione barbeiro e data</option>'; return; }
+
+  const ocupados = db.agendamentos
+    .filter(a => a.barbeiroId===bId && a.data===data && a.status!=='cancelado')
+    .map(a => a.horario);
+
+  sel.innerHTML = HORARIOS.map(h => {
+    const ocup = ocupados.includes(h);
+    return `<option value="${h}" ${ocup?'disabled':''} style="${ocup?'color:#d1d5db;':''}">${h}${ocup?' — Ocupado':''}</option>`;
+  }).join('');
+
+  const livre = HORARIOS.find(h => !ocupados.includes(h));
+  if (livre) sel.value = livre;
+  document.getElementById('ag-conflito').style.display = 'none';
+}
+
+function confirmarAgendamento() {
+  const cliId  = parseInt(usuario.perfil==='cliente' ? usuario.clienteId : document.getElementById('ag-cli').value);
+  const barbId = parseInt(document.getElementById('ag-barb').value);
+  const servId = parseInt(document.getElementById('ag-serv').value);
+  const data   = document.getElementById('ag-data').value;
+  const hora   = document.getElementById('ag-hora').value;
+  const status = document.getElementById('ag-status').value;
+  const cBox   = document.getElementById('ag-conflito');
+
+  if (!cliId || !barbId || !servId || !data || !hora) {
+    toast('Preencha todos os campos obrigatórios.', 'error'); return;
+  }
+
+  // Verificação de conflito final (simula validação concorrente — Cenário 6)
+  const conflito = db.agendamentos.find(a =>
+    a.barbeiroId===barbId && a.data===data && a.horario===hora && a.status!=='cancelado'
+  );
+  if (conflito) {
+    cBox.style.display = 'block';
+    cBox.innerHTML = `<strong>Conflito detectado:</strong> ${nomeBarb(barbId)} já possui agendamento às ${hora} neste dia. Selecione outro horário.`;
+    atualizarHorarios();
+    return;
+  }
+
+  cBox.style.display = 'none';
+  const id = db.seq.ag++;
+  db.agendamentos.push({id, clienteId:cliId, barbeiroId:barbId, servicoId:servId, data, horario:hora, status});
+  toast(`Agendamento confirmado! Lembrete enviado a ${nomeCli(cliId)} por e-mail.`, 'success');
+  navigate(usuario.perfil==='cliente' ? 'meusags' : 'agenda');
+}
+
+// ==================== AGENDA ====================
+let agendaFiltroData = 'todos';
+
+function renderAgenda() {
+  const isBarbeiro = usuario.perfil === 'barbeiro';
+  const titulo     = isBarbeiro ? 'Minha Agenda' : 'Agenda dos Barbeiros';
+  const datas = [...new Set(db.agendamentos.map(a => a.data))].sort();
+
+  document.getElementById('s-agenda').innerHTML = `
+    <div class="topbar">
+      <h1>${titulo}</h1>
+      ${!isBarbeiro ? `<button class="btn btn-primary" onclick="navigate('agendamento')">+ Novo agendamento</button>` : ''}
+    </div>
+    <div class="card">
+      <div class="tab-row">
+        <button class="tab ${agendaFiltroData==='todos'?'active':''}" onclick="setAgendaFiltro('todos')">Todos</button>
+        ${datas.map(d => `<button class="tab ${agendaFiltroData===d?'active':''}" onclick="setAgendaFiltro('${d}')">${fmtData(d)}</button>`).join('')}
+      </div>
+      <div class="scroll-x">
+        <table class="table">
+          <thead><tr>
+            <th>Data</th><th>Horário</th><th>Cliente</th><th>Serviço</th>
+            <th>Barbeiro</th><th>Valor</th><th>Status</th><th>Ações</th>
+          </tr></thead>
+          <tbody id="agendaTbody"></tbody>
+        </table>
+      </div>
+    </div>`;
+
+  preencherAgendaTabela();
+}
+
+function setAgendaFiltro(d) {
+  agendaFiltroData = d;
+  document.querySelectorAll('#s-agenda .tab').forEach(t => {
+    t.classList.toggle('active', t.textContent === (d==='todos'?'Todos':fmtData(d)));
+  });
+  preencherAgendaTabela();
+}
+
+function preencherAgendaTabela() {
+  const tbody = document.getElementById('agendaTbody');
+  if (!tbody) return;
+  let ags = db.agendamentos;
+  if (usuario.perfil==='barbeiro') ags = ags.filter(a => a.barbeiroId===usuario.barbeiroId);
+  if (agendaFiltroData !== 'todos') ags = ags.filter(a => a.data===agendaFiltroData);
+  ags = [...ags].sort((a,b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario));
+
+  tbody.innerHTML = ags.length ? ags.map(a => `
+    <tr>
+      <td>${fmtData(a.data)}</td>
+      <td><strong>${a.horario}</strong></td>
+      <td>${nomeCli(a.clienteId)}</td>
+      <td>${nomeServ(a.servicoId)}</td>
+      <td>${nomeBarb(a.barbeiroId)}</td>
+      <td>${fmtPreco(precoServ(a.servicoId))}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>
+        <div class="action-row">
+          ${a.status==='confirmado'||a.status==='pendente' ? `
+            <button class="btn btn-success btn-sm" onclick="modalConcluir(${a.id})">Concluir</button>
+            <button class="btn btn-danger btn-sm"  onclick="modalCancelar(${a.id})">Cancelar</button>
+          ` : '—'}
+        </div>
+      </td>
+    </tr>`).join('')
+    : `<tr><td colspan="8" class="empty">Nenhum agendamento encontrado</td></tr>`;
+}
+
+// ==================== MEUS AGENDAMENTOS (cliente) ====================
+function renderMeusAgs() {
+  const cId = usuario.clienteId;
+  const ags = db.agendamentos
+    .filter(a => a.clienteId===cId)
+    .sort((a,b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario));
+
+  document.getElementById('s-meusags').innerHTML = `
+    <div class="topbar">
+      <h1>Meus Agendamentos</h1>
+      <button class="btn btn-primary" onclick="navigate('agendamento')">+ Novo agendamento</button>
+    </div>
+    <div class="card">
+      <div class="scroll-x">
+        <table class="table">
+          <thead><tr>
+            <th>Data</th><th>Horário</th><th>Serviço</th><th>Barbeiro</th><th>Valor</th><th>Status</th><th>Ação</th>
+          </tr></thead>
+          <tbody>
+            ${ags.length ? ags.map(a => `
+              <tr>
+                <td>${fmtData(a.data)}</td>
+                <td><strong>${a.horario}</strong></td>
+                <td>${nomeServ(a.servicoId)}</td>
+                <td>${nomeBarb(a.barbeiroId)}</td>
+                <td>${fmtPreco(precoServ(a.servicoId))}</td>
+                <td>${statusBadge(a.status)}</td>
+                <td>${a.status==='confirmado'||a.status==='pendente'
+                  ? `<button class="btn btn-danger btn-sm" onclick="modalCancelar(${a.id})">Cancelar</button>`
+                  : '—'}</td>
+              </tr>`).join('')
+              : `<tr><td colspan="7" class="empty">Nenhum agendamento encontrado</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ==================== AÇÕES DE AGENDAMENTO ====================
+function modalConcluir(id) {
+  const a = byId(db.agendamentos, id);
+  openModal('Registrar atendimento',
+    `<p>Confirmar que o atendimento de <strong>${nomeCli(a.clienteId)}</strong> (${a.horario} — ${nomeServ(a.servicoId)}) foi concluído?</p>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Voltar</button>
+     <button class="btn btn-success" onclick="_concluir(${id})">Sim, concluir</button>`);
+}
+window._concluir = function(id) {
+  const a = byId(db.agendamentos, id);
+  if (a) { a.status = 'concluido'; toast('Atendimento registrado como concluído!', 'success'); }
+  closeModal(); rerenderAtivo();
+};
+
+function modalCancelar(id) {
+  const a = byId(db.agendamentos, id);
+  if (!a) return;
+  openModal('Cancelar agendamento',
+    `<p>Cancelar o atendimento de <strong>${nomeCli(a.clienteId)}</strong> às <strong>${a.horario}</strong> em <strong>${fmtData(a.data)}</strong>?</p>
+     <p class="modal-note">O horário será liberado e uma notificação será enviada ao cliente por e-mail.</p>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Voltar</button>
+     <button class="btn btn-danger" onclick="_cancelar(${id})">Confirmar cancelamento</button>`);
+}
+window._cancelar = function(id) {
+  const a = byId(db.agendamentos, id);
+  if (a) { a.status = 'cancelado'; toast(`Agendamento cancelado. Notificação enviada a ${nomeCli(a.clienteId)}.`, 'info'); }
+  closeModal(); rerenderAtivo();
+};
+
+// ==================== CLIENTES ====================
+function renderClientes() {
+  document.getElementById('s-clientes').innerHTML = `
+    <div class="topbar">
+      <h1>Gestão de Clientes</h1>
+      <button class="btn btn-primary" onclick="navigate('cadcliente')">+ Novo cliente</button>
+    </div>
+    <div class="card">
+      <div class="scroll-x">
+        <table class="table">
+          <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Atendimentos</th><th>Observações</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${db.clientes.length ? db.clientes.map(c => `
+              <tr>
+                <td><strong>${c.nome}</strong></td>
+                <td>${c.telefone}</td>
+                <td>${c.email}</td>
+                <td>${db.agendamentos.filter(a=>a.clienteId===c.id&&a.status==='concluido').length} concluídos</td>
+                <td style="color:#9ca3af;font-size:12px;">${c.obs||'—'}</td>
+                <td>
+                  <div class="action-row">
+                    <button class="btn btn-secondary btn-sm" onclick="navigate('agendamento')">Agendar</button>
+                    <button class="btn btn-danger btn-sm" onclick="modalExcluirCliente(${c.id})">Remover</button>
+                  </div>
+                </td>
+              </tr>`).join('')
+              : `<tr><td colspan="6" class="empty">Nenhum cliente cadastrado</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+window.modalExcluirCliente = function(id) {
+  const c = byId(db.clientes, id);
+  openModal('Remover cliente',
+    `<p>Deseja remover <strong>${c.nome}</strong>? Esta ação não pode ser desfeita.</p>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-danger" onclick="_exCliente(${id})">Remover</button>`);
+};
+window._exCliente = function(id) {
+  db.clientes = db.clientes.filter(c => c.id!==id);
+  db.usuarios  = db.usuarios.filter(u => !(u.perfil==='cliente' && u.clienteId===id));
+  toast('Cliente removido.', 'info'); closeModal(); renderClientes();
+};
+
+// ==================== SERVIÇOS ====================
+function renderServicos() {
+  document.getElementById('s-servicos').innerHTML = `
+    <div class="topbar">
+      <h1>Serviços</h1>
+      <button class="btn btn-primary" onclick="modalServico(0)">+ Novo serviço</button>
+    </div>
+    <div class="grid grid-3">
+      ${db.servicos.length ? db.servicos.map(s => `
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">${s.nome}</h3>
+          <p style="color:#9ca3af;font-size:13px;">Duração: ${s.duracao} min</p>
+          <p style="font-size:22px;font-weight:800;color:#111827;margin:10px 0;">${fmtPreco(s.preco)}</p>
+          <div class="action-row">
+            <button class="btn btn-secondary btn-sm" onclick="modalServico(${s.id})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="modalExcluirServico(${s.id})">Remover</button>
+          </div>
+        </div>`).join('')
+        : '<div class="card empty">Nenhum serviço cadastrado</div>'}
+    </div>`;
+}
+
+window.modalServico = function(id) {
+  const s = id ? byId(db.servicos, id) : null;
+  openModal(s ? 'Editar serviço' : 'Novo serviço', `
+    <div class="field" style="margin-bottom:12px;">
+      <label>Nome do serviço</label>
+      <input id="ms-nome" type="text" value="${s?s.nome:''}" placeholder="Ex: Corte degradê"/>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Duração (min)</label>
+        <input id="ms-dur" type="number" min="5" value="${s?s.duracao:''}" placeholder="40"/>
+      </div>
+      <div class="field">
+        <label>Preço (R$)</label>
+        <input id="ms-preco" type="number" min="0" step="0.01" value="${s?s.preco:''}" placeholder="35"/>
+      </div>
+    </div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="_salvarServico(${id})">${s?'Salvar':'Cadastrar'}</button>`);
+};
+
+window._salvarServico = function(id) {
+  const nome  = document.getElementById('ms-nome').value.trim();
+  const dur   = parseInt(document.getElementById('ms-dur').value);
+  const preco = parseFloat(document.getElementById('ms-preco').value);
+  if (!nome || !dur || isNaN(preco) || preco < 0) { toast('Preencha todos os campos corretamente.', 'error'); return; }
+  if (id) {
+    Object.assign(byId(db.servicos, id), {nome, duracao:dur, preco});
+    toast('Serviço atualizado!', 'success');
+  } else {
+    db.servicos.push({id:db.seq.serv++, nome, duracao:dur, preco});
+    toast('Serviço cadastrado!', 'success');
+  }
+  closeModal(); renderServicos();
+};
+
+window.modalExcluirServico = function(id) {
+  const s = byId(db.servicos, id);
+  openModal('Remover serviço',
+    `<p>Deseja remover o serviço <strong>${s.nome}</strong>?</p>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-danger" onclick="_exServico(${id})">Remover</button>`);
+};
+window._exServico = function(id) {
+  db.servicos = db.servicos.filter(s => s.id!==id);
+  toast('Serviço removido.', 'info'); closeModal(); renderServicos();
+};
+
+// ==================== RELATÓRIO FINANCEIRO ====================
+function renderFinanceiro() {
+  document.getElementById('s-financeiro').innerHTML = `
+    <div class="topbar"><h1>Relatório Financeiro</h1></div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="form-grid" style="align-items:flex-end;">
+        <div class="field"><label>Data inicial</label><input type="date" id="fi-ini" value="2026-04-01"/></div>
+        <div class="field"><label>Data final</label><input type="date" id="fi-fim" value="2026-04-30"/></div>
+        <div><button class="btn btn-primary" onclick="calcFinanceiro()" style="margin-top:4px;">Gerar relatório</button></div>
+      </div>
+    </div>
+    <div id="fi-res"></div>`;
+  calcFinanceiro();
+}
+
+function calcFinanceiro() {
+  const ini = document.getElementById('fi-ini')?.value;
+  const fim = document.getElementById('fi-fim')?.value;
+  if (!ini || !fim) return;
+
+  const ags = db.agendamentos.filter(a => a.status==='concluido' && a.data>=ini && a.data<=fim);
+  const total  = ags.reduce((s,a) => s + precoServ(a.servicoId), 0);
+  const ticket = ags.length ? total / ags.length : 0;
+
+  const porServico = {};
+  ags.forEach(a => {
+    const n = nomeServ(a.servicoId);
+    if (!porServico[n]) porServico[n] = {qtd:0, total:0};
+    porServico[n].qtd++;
+    porServico[n].total += precoServ(a.servicoId);
+  });
+
+  document.getElementById('fi-res').innerHTML = `
+    <div class="grid grid-3" style="margin-bottom:18px;">
+      <div class="card metric"><h3>Faturamento total</h3><p>${fmtPreco(total)}</p></div>
+      <div class="card metric"><h3>Atendimentos realizados</h3><p>${ags.length}</p></div>
+      <div class="card metric"><h3>Ticket médio</h3><p>${fmtPreco(ticket)}</p></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Serviços no período</div>
+      ${ags.length ? `
+        <div class="scroll-x">
+          <table class="table">
+            <thead><tr><th>Serviço</th><th>Qtd. realizados</th><th>Faturamento</th></tr></thead>
+            <tbody>
+              ${Object.entries(porServico).map(([n,v]) => `
+                <tr><td>${n}</td><td>${v.qtd}</td><td>${fmtPreco(v.total)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`
+        : '<div class="empty">Nenhum atendimento concluído no período selecionado</div>'}
+    </div>`;
+}
+
+// ==================== CADASTRO DE CLIENTE ====================
+function renderCadCliente() {
+  document.getElementById('s-cadcliente').innerHTML = `
+    <div class="topbar"><h1>Cadastrar Cliente</h1></div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="field"><label>Nome completo</label><input type="text" id="cc-nome" placeholder="Nome do cliente"/></div>
+        <div class="field"><label>Telefone</label><input type="text" id="cc-tel" placeholder="(11) 99999-9999"/></div>
+        <div class="field"><label>E-mail</label><input type="email" id="cc-email" placeholder="cliente@email.com"/></div>
+        <div class="field"><label>Senha de acesso</label><input type="password" id="cc-senha" placeholder="Mínimo 6 caracteres"/></div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label>Observações</label>
+        <textarea id="cc-obs" placeholder="Preferências, histórico ou observações..."></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="salvarCliente()">Salvar cliente</button>
+        <button class="btn btn-secondary" onclick="navigate('clientes')">Ver clientes</button>
+      </div>
+    </div>`;
+}
+
+function salvarCliente() {
+  const nome  = document.getElementById('cc-nome').value.trim();
+  const tel   = document.getElementById('cc-tel').value.trim();
+  const email = document.getElementById('cc-email').value.trim();
+  const senha = document.getElementById('cc-senha').value;
+  const obs   = document.getElementById('cc-obs').value.trim();
+
+  if (!nome || !tel || !email || !senha) { toast('Preencha todos os campos obrigatórios.', 'error'); return; }
+  if (senha.length < 6) { toast('A senha deve ter pelo menos 6 caracteres.', 'error'); return; }
+  if (!email.includes('@')) { toast('Informe um e-mail válido.', 'error'); return; }
+  if (db.clientes.find(c => c.email===email)) { toast('Já existe um cliente com este e-mail.', 'error'); return; }
+
+  const cId = db.seq.cli++;
+  db.clientes.push({id:cId, nome, telefone:tel, email, obs});
+  db.usuarios.push({id:db.seq.usr++, nome, email, senha, perfil:'cliente', clienteId:cId});
+  toast(`Cliente ${nome} cadastrado com sucesso!`, 'success');
+  navigate('clientes');
+}
+
+// ==================== CADASTRO DE BARBEIRO ====================
+function renderCadBarbeiro() {
+  const rows = db.barbeiros.map(b => `
+    <tr>
+      <td><strong>${b.nome}</strong></td>
+      <td>${b.telefone}</td>
+      <td>${b.email}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="modalExcluirBarbeiro(${b.id})">Remover</button></td>
+    </tr>`).join('');
+
+  document.getElementById('s-cadbarbeiro').innerHTML = `
+    <div class="topbar"><h1>Barbeiros</h1></div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-title">Cadastrar novo barbeiro</div>
+        <div class="field" style="margin-bottom:12px;"><label>Nome completo</label><input type="text" id="cb-nome" placeholder="Nome do barbeiro"/></div>
+        <div class="field" style="margin-bottom:12px;"><label>Telefone</label><input type="text" id="cb-tel" placeholder="(11) 99999-9999"/></div>
+        <div class="field" style="margin-bottom:12px;"><label>E-mail</label><input type="email" id="cb-email" placeholder="barbeiro@email.com"/></div>
+        <div class="field" style="margin-bottom:18px;"><label>Senha de acesso</label><input type="password" id="cb-senha" placeholder="Mínimo 6 caracteres"/></div>
+        <button class="btn btn-primary" onclick="salvarBarbeiro()">Cadastrar barbeiro</button>
+      </div>
+      <div class="card">
+        <div class="section-title">Barbeiros cadastrados</div>
+        <div class="scroll-x">
+          <table class="table">
+            <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Ação</th></tr></thead>
+            <tbody id="barbTbody">
+              ${rows || `<tr><td colspan="4" class="empty">Nenhum barbeiro cadastrado</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+function salvarBarbeiro() {
+  const nome  = document.getElementById('cb-nome').value.trim();
+  const tel   = document.getElementById('cb-tel').value.trim();
+  const email = document.getElementById('cb-email').value.trim();
+  const senha = document.getElementById('cb-senha').value;
+
+  if (!nome || !tel || !email || !senha) { toast('Preencha todos os campos.', 'error'); return; }
+  if (senha.length < 6) { toast('A senha deve ter pelo menos 6 caracteres.', 'error'); return; }
+  if (!email.includes('@')) { toast('Informe um e-mail válido.', 'error'); return; }
+  if (db.barbeiros.find(b => b.email===email)) { toast('Já existe um barbeiro com este e-mail.', 'error'); return; }
+
+  const bId = db.seq.barb++;
+  db.barbeiros.push({id:bId, nome, telefone:tel, email});
+  db.usuarios.push({id:db.seq.usr++, nome, email, senha, perfil:'barbeiro', barbeiroId:bId});
+  toast(`Barbeiro ${nome} cadastrado!`, 'success');
+  renderCadBarbeiro();
+}
+
+window.modalExcluirBarbeiro = function(id) {
+  const b = byId(db.barbeiros, id);
+  openModal('Remover barbeiro',
+    `<p>Deseja remover o barbeiro <strong>${b.nome}</strong>?</p>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-danger" onclick="_exBarbeiro(${id})">Remover</button>`);
+};
+window._exBarbeiro = function(id) {
+  db.barbeiros = db.barbeiros.filter(b => b.id!==id);
+  db.usuarios  = db.usuarios.filter(u => !(u.perfil==='barbeiro' && u.barbeiroId===id));
+  toast('Barbeiro removido.', 'info'); closeModal(); renderCadBarbeiro();
+};
+</script>
+</body>
+</html>
